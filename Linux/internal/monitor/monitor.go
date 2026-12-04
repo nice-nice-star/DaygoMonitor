@@ -13,6 +13,7 @@ import (
 )
 
 type Raw struct {
+	Parent      int      `json:"parent_pid"`
 	PID         int      `json:"pid"`
 	Start       string   `json:"start_ticks"`
 	CPU         float64  `json:"cpu_seconds"`
@@ -60,7 +61,11 @@ func ParseStat(s string, hz float64) (Raw, error) {
 	if e != nil {
 		return Raw{}, e
 	}
-	return Raw{Start: f[19], CPU: float64(u+v) / hz, RSS: pages * uint64(os.Getpagesize()), Threads: threads}, nil
+	parent, e := get(1)
+	if e != nil {
+		return Raw{}, e
+	}
+	return Raw{Parent: int(parent), Start: f[19], CPU: float64(u+v) / hz, RSS: pages * uint64(os.Getpagesize()), Threads: threads}, nil
 }
 func counters(path string) (map[string]uint64, error) {
 	file, e := os.Open(path)

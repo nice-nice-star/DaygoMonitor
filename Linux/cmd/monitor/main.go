@@ -30,9 +30,13 @@ func main() {
 }
 func run() error {
 	if len(os.Args) < 2 {
-		return fmt.Errorf("usage: monitor collect | report | phases | profile (use -h for options)")
+		return fmt.Errorf("usage: monitor collect | report | experiment | compare | phases | profile (use -h for options)")
 	}
 	switch os.Args[1] {
+	case "experiment":
+		return experiment(os.Args[2:])
+	case "compare":
+		return comparison(os.Args[2:])
 	case "phases":
 		return phases(os.Args[2:])
 	case "profile":
@@ -57,11 +61,11 @@ func collect(args []string) (ret error) {
 	out := f.String("out", "", "new output directory (must not exist)")
 	interval := f.Duration("interval", time.Second, "sampling interval (minimum 100ms)")
 	duration := f.Duration("duration", 10*time.Minute, "run duration; 0 until interrupted")
-	hold := f.Duration("hold", 10*time.Second, "continuous breach before alert")
-	cooldown := f.Duration("cooldown", time.Minute, "repeat alert interval")
-	cpu := f.Float64("cpu", 100, "CPU threshold percent; 100 = one core")
-	rss := f.Float64("rss-mib", 512, "RSS threshold MiB")
-	writes := f.Float64("write-mib-s", 10, "physical write rate threshold MiB/s")
+	hold := f.Duration("hold", time.Second, "continuous breach before alert")
+	cooldown := f.Duration("cooldown", 30*time.Second, "repeat alert interval")
+	cpu := f.Float64("cpu", 50, "CPU threshold percent; 100 = one core")
+	rss := f.Float64("rss-mib", 256, "RSS threshold MiB")
+	writes := f.Float64("write-mib-s", 0.25, "physical write rate threshold MiB/s")
 	limit := f.Int64("max-mib", 64, "combined JSONL output budget MiB")
 	if e := f.Parse(args); e != nil {
 		return e

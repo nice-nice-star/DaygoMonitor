@@ -45,7 +45,7 @@ func phases(args []string) error {
 	if st.Size() > 64<<20 {
 		return fmt.Errorf("phase input exceeds 64 MiB")
 	}
-	allowed := map[string]bool{"bridge": true, "png_decode": true, "resize": true, "jpeg_encode": true, "file_sync": true, "publish": true, "db_commit": true}
+	allowed := map[string]bool{"bridge": true, "png_decode": true, "resize": true, "jpeg_encode": true, "file_sync": true, "publish": true, "db_commit": true, "db_begin": true, "capture": true}
 	groups := map[string][]float64{}
 	events := []phase{}
 	dec := json.NewDecoder(file)
@@ -58,6 +58,9 @@ func phases(args []string) error {
 		}
 		if e != nil {
 			return e
+		}
+		if p.Name == "session_end" || p.Name == "frame_committed" {
+			continue
 		}
 		if p.Version != 1 || !allowed[p.Name] || p.Time.IsZero() || p.DurationMS < 0 {
 			return fmt.Errorf("invalid phase sample")
